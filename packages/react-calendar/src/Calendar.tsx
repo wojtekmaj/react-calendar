@@ -37,6 +37,8 @@ import type {
   TileDisabledFunc,
   Value,
   View,
+  WeekNumberClassNameFunc,
+  WeekNumberContentFunc,
 } from './shared/types.js';
 
 const baseClassName = 'react-calendar';
@@ -424,6 +426,21 @@ export type CalendarProps = {
    * @example 'year'
    */
   view?: View;
+  /**
+   * Class name(s) that will be applied to a given week number item on MonthView.
+   *
+   * @example 'class1 class2'
+   * @example ['class1', 'class2 class3']
+   * @example ({ weekNumber }) => weekNumber % 2 === 0 ? 'even-week' : null
+   */
+  weekNumberClassName?: WeekNumberClassNameFunc | ClassName;
+  /**
+   * Allows to render custom content within a given week number item on MonthView.
+   *
+   * @example 'Sample'
+   * @example ({ weekNumber }) => weekNumber === 1 ? <p>New Year!</p> : null
+   */
+  weekNumberContent?: WeekNumberContentFunc | React.ReactNode;
 };
 
 function toDate(value: Date | string): Date {
@@ -662,6 +679,8 @@ const Calendar: React.ForwardRefExoticComponent<CalendarProps & React.RefAttribu
       tileDisabled,
       value: valueProps,
       view: viewProps,
+      weekNumberClassName,
+      weekNumberContent,
     } = props;
 
     const [activeStartDateState, setActiveStartDateState] = useState<Date | null | undefined>(
@@ -1079,6 +1098,8 @@ const Calendar: React.ForwardRefExoticComponent<CalendarProps & React.RefAttribu
               }
               showNeighboringMonth={showNeighboringMonth}
               showWeekNumbers={showWeekNumbers}
+              weekNumberClassName={weekNumberClassName}
+              weekNumberContent={weekNumberContent}
               {...commonProps}
             />
           );

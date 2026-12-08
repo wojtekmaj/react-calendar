@@ -132,6 +132,30 @@ describe('MonthView', () => {
     expect(weekNumbers).toBeInTheDocument();
   });
 
+  it('passes weekNumberClassName and weekNumberContent to WeekNumbers component', async () => {
+    const { container } = await render(
+      <MonthView
+        {...defaultProps}
+        activeStartDate={new Date(2018, 0, 1)}
+        calendarType="iso8601"
+        showWeekNumbers
+        weekNumberClassName={({ weekNumber }) => (weekNumber === 1 ? 'custom-week-1' : null)}
+        weekNumberContent={({ weekNumber }) =>
+          weekNumber === 1 ? <span data-testid="mv-week-badge">W1</span> : null
+        }
+      />,
+    );
+
+    const weekTiles = container.querySelectorAll(
+      '.react-calendar__month-view__weekNumbers .react-calendar__tile',
+    );
+
+    expect(weekTiles[0]).toHaveClass('custom-week-1');
+    expect(weekTiles[1]).not.toHaveClass('custom-week-1');
+    expect(weekTiles[0]?.querySelector('[data-testid="mv-week-badge"]')).toHaveTextContent('W1');
+    expect(weekTiles[1]?.querySelector('[data-testid="mv-week-badge"]')).not.toBeInTheDocument();
+  });
+
   it('passes calendarType to Weekdays component', async () => {
     const calendarType = 'iso8601';
 

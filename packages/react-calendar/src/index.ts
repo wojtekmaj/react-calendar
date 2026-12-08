@@ -16,6 +16,9 @@ export type {
   TileClassNameFunc,
   TileContentFunc,
   TileDisabledFunc,
+  WeekNumberArgs,
+  WeekNumberClassNameFunc,
+  WeekNumberContentFunc,
 } from './shared/types.js';
 export { Calendar, CenturyView, DecadeView, MonthView, Navigation, YearView };
 
