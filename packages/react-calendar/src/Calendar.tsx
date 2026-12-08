@@ -32,9 +32,11 @@ import type {
   OnClickFunc,
   OnClickWeekNumberFunc,
   Range,
+  TileButtonProps,
   TileClassNameFunc,
   TileContentFunc,
   TileDisabledFunc,
+  TilePropsFunc,
   Value,
   View,
 } from './shared/types.js';
@@ -411,6 +413,12 @@ export type CalendarProps = {
    */
   tileDisabled?: TileDisabledFunc;
   /**
+   * Pass custom HTML button attributes (e.g. `style`, `data-*`, `aria-*`) or a function returning them to apply to a given calendar item (day on month view, month on year view and so on).
+   *
+   * @example ({ activeStartDate, date, view }) => view === 'month' && date.getDay() === 0 ? { style: { backgroundColor: 'red' } } : null
+   */
+  tileProps?: TilePropsFunc | TileButtonProps;
+  /**
    * Calendar value. Can be either one value or an array of two values. If you wish to use react-calendar in an uncontrolled way, use `defaultValue` instead.
    *
    * @example new Date(2017, 0, 1)
@@ -660,6 +668,7 @@ const Calendar: React.ForwardRefExoticComponent<CalendarProps & React.RefAttribu
       tileClassName,
       tileContent,
       tileDisabled,
+      tileProps,
       value: valueProps,
       view: viewProps,
     } = props;
@@ -1030,6 +1039,7 @@ const Calendar: React.ForwardRefExoticComponent<CalendarProps & React.RefAttribu
         tileClassName,
         tileContent,
         tileDisabled,
+        tileProps,
         value,
         valueType,
       };
