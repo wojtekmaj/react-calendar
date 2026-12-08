@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { assert, describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-react';
 
 import MonthView from './MonthView.js';
@@ -28,8 +28,8 @@ describe('MonthView', () => {
       />,
     );
 
-    const firstDayTile = container.querySelector('.react-calendar__tile') as HTMLDivElement;
-    const firstDayTileTimeAbbr = firstDayTile.querySelector('abbr');
+    const firstDayTile = container.querySelector('.react-calendar__tile');
+    const firstDayTileTimeAbbr = firstDayTile?.querySelector('abbr');
 
     expect(firstDayTileTimeAbbr).toHaveAccessibleName(format(activeStartDate));
   });
@@ -81,8 +81,8 @@ describe('MonthView', () => {
       <MonthView {...defaultProps} showNeighboringMonth={false} tileContent={tileContent} />,
     );
 
-    const firstDayTile = container.querySelector('.react-calendar__tile') as HTMLDivElement;
-    const firstDayTileContent = firstDayTile.querySelector('.testContent');
+    const firstDayTile = container.querySelector('.react-calendar__tile');
+    const firstDayTileContent = firstDayTile?.querySelector('.testContent');
 
     expect(firstDayTileContent).toBeInTheDocument();
   });
@@ -106,10 +106,8 @@ describe('MonthView', () => {
       />,
     );
 
-    const tiles = container.querySelectorAll('.react-calendar__tile');
-
-    const firstDayTile = tiles[0] as HTMLDivElement;
-    const secondDayTile = tiles[1] as HTMLDivElement;
+    const [firstDayTile, secondDayTile] = container.querySelectorAll('.react-calendar__tile');
+    assert(firstDayTile && secondDayTile);
 
     const firstDayTileContent = firstDayTile.querySelector('.testContent');
     const secondDayTileContent = secondDayTile.querySelector('.testContent');
@@ -175,10 +173,8 @@ describe('MonthView', () => {
       <MonthView {...defaultProps} formatWeekday={formatWeekday} />,
     );
 
-    const weekday = container.querySelector(
-      '.react-calendar__month-view__weekdays__weekday',
-    ) as HTMLDivElement;
-    const abbr = weekday.querySelector('abbr');
+    const weekday = container.querySelector('.react-calendar__month-view__weekdays__weekday');
+    const abbr = weekday?.querySelector('abbr');
 
     expect(abbr).toHaveAccessibleName('Weekday');
   });

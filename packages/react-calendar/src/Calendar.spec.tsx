@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { assert, describe, expect, it, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 import { act, createRef } from 'react';
@@ -307,8 +307,8 @@ describe('Calendar', () => {
       <Calendar activeStartDate={activeStartDate} showNeighboringMonth view="month" />,
     );
 
-    const firstDayTile = container.querySelector('.react-calendar__tile') as HTMLDivElement;
-    const firstDayTileTimeAbbr = firstDayTile.querySelector('abbr');
+    const firstDayTile = container.querySelector('.react-calendar__tile');
+    const firstDayTileTimeAbbr = firstDayTile?.querySelector('abbr');
 
     // The first date that this calendar should show is December 26, 2016.
     expect(firstDayTileTimeAbbr).toHaveAccessibleName(format(new Date(2016, 11, 26)));
@@ -321,9 +321,7 @@ describe('Calendar', () => {
       <Calendar activeStartDate={activeStartDate} showNeighboringDecade view="decade" />,
     );
 
-    const lastYearTile = container.querySelector(
-      '.react-calendar__tile:last-child',
-    ) as HTMLDivElement;
+    const lastYearTile = container.querySelector('.react-calendar__tile:last-child');
 
     // The last year that this calendar should show is 2029.
     expect(lastYearTile).toHaveAccessibleName('2012');
@@ -336,9 +334,7 @@ describe('Calendar', () => {
       <Calendar activeStartDate={activeStartDate} showNeighboringCentury view="century" />,
     );
 
-    const lastDecadeTile = container.querySelector(
-      '.react-calendar__tile:last-child',
-    ) as HTMLDivElement;
+    const lastDecadeTile = container.querySelector('.react-calendar__tile:last-child');
 
     // The last decade that this calendar should show is 2111 – 2120.
     expect(lastDecadeTile).toHaveAccessibleName('2111 – 2120');
@@ -352,8 +348,8 @@ describe('Calendar', () => {
         <Calendar defaultValue={defaultValue} showNeighboringMonth={false} />,
       );
 
-      const firstDayTile = container.querySelector('.react-calendar__tile') as HTMLDivElement;
-      const firstDayTileTimeAbbr = firstDayTile.querySelector('abbr');
+      const firstDayTile = container.querySelector('.react-calendar__tile');
+      const firstDayTileTimeAbbr = firstDayTile?.querySelector('abbr');
 
       expect(firstDayTileTimeAbbr).toHaveAccessibleName(format(new Date(2017, 0, 1)));
     });
@@ -363,8 +359,8 @@ describe('Calendar', () => {
 
       const { container } = await render(<Calendar value={value} showNeighboringMonth={false} />);
 
-      const firstDayTile = container.querySelector('.react-calendar__tile') as HTMLDivElement;
-      const firstDayTileTimeAbbr = firstDayTile.querySelector('abbr');
+      const firstDayTile = container.querySelector('.react-calendar__tile');
+      const firstDayTileTimeAbbr = firstDayTile?.querySelector('abbr');
 
       expect(firstDayTileTimeAbbr).toHaveAccessibleName(format(new Date(2017, 0, 1)));
     });
@@ -381,8 +377,8 @@ describe('Calendar', () => {
         />,
       );
 
-      const firstDayTile = container.querySelector('.react-calendar__tile') as HTMLDivElement;
-      const firstDayTileTimeAbbr = firstDayTile.querySelector('abbr');
+      const firstDayTile = container.querySelector('.react-calendar__tile');
+      const firstDayTileTimeAbbr = firstDayTile?.querySelector('abbr');
 
       expect(firstDayTileTimeAbbr).toHaveAccessibleName(format(defaultActiveStartDate));
     });
@@ -394,8 +390,8 @@ describe('Calendar', () => {
         <Calendar defaultActiveStartDate={defaultActiveStartDate} showNeighboringMonth={false} />,
       );
 
-      const firstDayTile = container.querySelector('.react-calendar__tile') as HTMLDivElement;
-      const firstDayTileTimeAbbr = firstDayTile.querySelector('abbr');
+      const firstDayTile = container.querySelector('.react-calendar__tile');
+      const firstDayTileTimeAbbr = firstDayTile?.querySelector('abbr');
 
       expect(firstDayTileTimeAbbr).toHaveAccessibleName(format(defaultActiveStartDate));
     });
@@ -407,8 +403,8 @@ describe('Calendar', () => {
         <Calendar activeStartDate={activeStartDate} showNeighboringMonth={false} />,
       );
 
-      const firstDayTile = container.querySelector('.react-calendar__tile') as HTMLDivElement;
-      const firstDayTileTimeAbbr = firstDayTile.querySelector('abbr');
+      const firstDayTile = container.querySelector('.react-calendar__tile');
+      const firstDayTileTimeAbbr = firstDayTile?.querySelector('abbr');
 
       expect(firstDayTileTimeAbbr).toHaveAccessibleName(format(activeStartDate));
     });
@@ -419,8 +415,8 @@ describe('Calendar', () => {
 
       const { container } = await render(<Calendar showNeighboringMonth={false} />);
 
-      const firstDayTile = container.querySelector('.react-calendar__tile') as HTMLDivElement;
-      const firstDayTileTimeAbbr = firstDayTile.querySelector('abbr');
+      const firstDayTile = container.querySelector('.react-calendar__tile');
+      const firstDayTileTimeAbbr = firstDayTile?.querySelector('abbr');
 
       expect(firstDayTileTimeAbbr).toHaveAccessibleName(format(beginOfCurrentMonth));
     });
@@ -432,8 +428,8 @@ describe('Calendar', () => {
         <Calendar defaultActiveStartDate={defaultActiveStartDate} />,
       );
 
-      const firstDayTile = container.querySelector('.react-calendar__tile') as HTMLDivElement;
-      const firstDayTileTimeAbbr = firstDayTile.querySelector('abbr');
+      const firstDayTile = container.querySelector('.react-calendar__tile');
+      const firstDayTileTimeAbbr = firstDayTile?.querySelector('abbr');
 
       // The date of the first Monday that this calendar should show is May 28, 2012.
       expect(firstDayTileTimeAbbr).toHaveAccessibleName(format(new Date(2012, 4, 28)));
@@ -444,8 +440,8 @@ describe('Calendar', () => {
 
       const { container } = await render(<Calendar activeStartDate={activeStartDate} />);
 
-      const firstDayTile = container.querySelector('.react-calendar__tile') as HTMLDivElement;
-      const firstDayTileTimeAbbr = firstDayTile.querySelector('abbr');
+      const firstDayTile = container.querySelector('.react-calendar__tile');
+      const firstDayTileTimeAbbr = firstDayTile?.querySelector('abbr');
 
       // The date of the first Monday that this calendar should show is May 28, 2012.
       expect(firstDayTileTimeAbbr).toHaveAccessibleName(format(new Date(2012, 4, 28)));
@@ -460,15 +456,12 @@ describe('Calendar', () => {
         <Calendar activeStartDate={activeStartDate} defaultView="month" />,
       );
 
-      const drillUpButton = container.querySelector(
-        '.react-calendar__navigation__label',
-      ) as HTMLButtonElement;
+      const drillUpButton = container.querySelector('.react-calendar__navigation__label');
+      assert(drillUpButton);
 
       await userEvent.click(drillUpButton);
 
-      const label = container.querySelector(
-        '.react-calendar__navigation__label',
-      ) as HTMLButtonElement;
+      const label = container.querySelector('.react-calendar__navigation__label');
 
       expect(label).toHaveAccessibleName('2017');
     });
@@ -481,9 +474,8 @@ describe('Calendar', () => {
         <Calendar activeStartDate={activeStartDate} onDrillUp={onDrillUp} view="month" />,
       );
 
-      const drillUpButton = container.querySelector(
-        '.react-calendar__navigation__label',
-      ) as HTMLButtonElement;
+      const drillUpButton = container.querySelector('.react-calendar__navigation__label');
+      assert(drillUpButton);
 
       await userEvent.click(drillUpButton);
 
@@ -503,9 +495,8 @@ describe('Calendar', () => {
         <Calendar activeStartDate={activeStartDate} onDrillUp={onDrillUp} defaultView="month" />,
       );
 
-      const drillUpButton = container.querySelector(
-        '.react-calendar__navigation__label',
-      ) as HTMLButtonElement;
+      const drillUpButton = container.querySelector('.react-calendar__navigation__label');
+      assert(drillUpButton);
 
       await userEvent.click(drillUpButton);
 
@@ -543,13 +534,12 @@ describe('Calendar', () => {
         <Calendar activeStartDate={activeStartDate} defaultView="century" />,
       );
 
-      const tile = container.querySelector('.react-calendar__tile') as HTMLButtonElement;
+      const tile = container.querySelector('.react-calendar__tile');
+      assert(tile);
 
       await userEvent.click(tile);
 
-      const label = container.querySelector(
-        '.react-calendar__navigation__label',
-      ) as HTMLButtonElement;
+      const label = container.querySelector('.react-calendar__navigation__label');
 
       expect(label).toHaveAccessibleName('2011 – 2020');
     });
@@ -562,7 +552,8 @@ describe('Calendar', () => {
         <Calendar activeStartDate={activeStartDate} view="century" onDrillDown={onDrillDown} />,
       );
 
-      const tile = container.querySelector('.react-calendar__tile') as HTMLButtonElement;
+      const tile = container.querySelector('.react-calendar__tile');
+      assert(tile);
 
       await userEvent.click(tile);
 
@@ -586,7 +577,8 @@ describe('Calendar', () => {
         />,
       );
 
-      const tile = container.querySelector('.react-calendar__tile') as HTMLButtonElement;
+      const tile = container.querySelector('.react-calendar__tile');
+      assert(tile);
 
       await userEvent.click(tile);
 
@@ -770,9 +762,8 @@ describe('Calendar', () => {
         />,
       );
 
-      const drillUpButton = container.querySelector(
-        'button.react-calendar__navigation__label',
-      ) as HTMLButtonElement;
+      const drillUpButton = container.querySelector('button.react-calendar__navigation__label');
+      assert(drillUpButton);
 
       await userEvent.click(drillUpButton);
 
@@ -799,7 +790,8 @@ describe('Calendar', () => {
         />,
       );
 
-      const tile = container.querySelector('button.react-calendar__tile') as HTMLButtonElement;
+      const tile = container.querySelector('button.react-calendar__tile');
+      assert(tile);
 
       await userEvent.click(tile);
 
@@ -817,7 +809,8 @@ describe('Calendar', () => {
 
       const { container } = await render(<Calendar onViewChange={onViewChange} view={view} />);
 
-      const tile = container.querySelector('button.react-calendar__tile') as HTMLButtonElement;
+      const tile = container.querySelector('button.react-calendar__tile');
+      assert(tile);
 
       await userEvent.click(tile);
 
@@ -1179,8 +1172,8 @@ describe('Calendar', () => {
 
     const { container } = await render(<Calendar formatLongDate={formatLongDate} />);
 
-    const firstDayTile = container.querySelector('.react-calendar__tile') as HTMLDivElement;
-    const firstDayTileTimeAbbr = firstDayTile.querySelector('abbr');
+    const firstDayTile = container.querySelector('.react-calendar__tile');
+    const firstDayTileTimeAbbr = firstDayTile?.querySelector('abbr');
 
     expect(firstDayTileTimeAbbr).toHaveAccessibleName('Long date');
   });
@@ -1200,10 +1193,8 @@ describe('Calendar', () => {
 
     const { container } = await render(<Calendar formatWeekday={formatWeekday} />);
 
-    const weekday = container.querySelector(
-      '.react-calendar__month-view__weekdays__weekday',
-    ) as HTMLDivElement;
-    const abbr = weekday.querySelector('abbr');
+    const weekday = container.querySelector('.react-calendar__month-view__weekdays__weekday');
+    const abbr = weekday?.querySelector('abbr');
 
     expect(abbr).toHaveAccessibleName('Weekday');
   });

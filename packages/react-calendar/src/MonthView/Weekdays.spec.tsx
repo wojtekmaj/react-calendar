@@ -12,8 +12,8 @@ describe('Weekdays', () => {
     const { container } = await render(<Weekdays {...defaultProps} calendarType="iso8601" />);
 
     const weekdays = container.querySelectorAll('.react-calendar__month-view__weekdays__weekday');
-    const [firstWeekday] = weekdays as unknown as [HTMLDivElement];
-    const firstWeekdayAbbr = firstWeekday.querySelector('abbr');
+    const [firstWeekday] = weekdays;
+    const firstWeekdayAbbr = firstWeekday?.querySelector('abbr');
 
     expect(weekdays).toHaveLength(7);
     expect(firstWeekday).toHaveTextContent('Mon');
@@ -24,8 +24,8 @@ describe('Weekdays', () => {
     const { container } = await render(<Weekdays {...defaultProps} calendarType="gregory" />);
 
     const weekdays = container.querySelectorAll('.react-calendar__month-view__weekdays__weekday');
-    const [firstWeekday] = weekdays as unknown as [HTMLDivElement];
-    const firstWeekdayAbbr = firstWeekday.querySelector('abbr');
+    const [firstWeekday] = weekdays;
+    const firstWeekdayAbbr = firstWeekday?.querySelector('abbr');
 
     expect(weekdays).toHaveLength(7);
     expect(firstWeekday).toHaveTextContent('Sun');
@@ -47,10 +47,8 @@ describe('Weekdays', () => {
       <Weekdays {...defaultProps} formatWeekday={() => 'Weekday'} />,
     );
 
-    const firstWeekday = container.querySelector(
-      '.react-calendar__month-view__weekdays__weekday',
-    ) as HTMLDivElement;
-    const firstWeekdayAbbr = firstWeekday.querySelector('abbr');
+    const firstWeekday = container.querySelector('.react-calendar__month-view__weekdays__weekday');
+    const firstWeekdayAbbr = firstWeekday?.querySelector('abbr');
 
     expect(firstWeekdayAbbr).toHaveAccessibleName('Weekday');
   });

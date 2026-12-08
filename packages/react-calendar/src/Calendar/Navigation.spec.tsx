@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { assert, beforeEach, describe, expect, it, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 
@@ -172,9 +172,8 @@ describe('Navigation', () => {
       <Navigation {...defaultProps} drillUp={drillUpFn} view="month" />,
     );
 
-    const button = container.querySelector(
-      'button.react-calendar__navigation__label',
-    ) as HTMLButtonElement;
+    const button = container.querySelector('button.react-calendar__navigation__label');
+    assert(button);
 
     await userEvent.click(button);
 
@@ -188,12 +187,10 @@ describe('Navigation', () => {
       <Navigation {...defaultProps} setActiveStartDate={setActiveStartDateFn} view="month" />,
     );
 
-    const arrows = container.querySelectorAll('button.react-calendar__navigation__arrow');
-
-    const prev2 = arrows[0] as HTMLButtonElement;
-    const prev = arrows[1] as HTMLButtonElement;
-    const next = arrows[2] as HTMLButtonElement;
-    const next2 = arrows[3] as HTMLButtonElement;
+    const [prev2, prev, next, next2] = container.querySelectorAll(
+      'button.react-calendar__navigation__arrow',
+    );
+    assert(prev2 && prev && next && next2);
 
     await userEvent.click(prev2);
     await userEvent.click(prev);
@@ -216,11 +213,14 @@ describe('Navigation', () => {
         />,
       );
 
-      monthViewArrows = monthContainer.querySelectorAll('button.react-calendar__navigation__arrow');
+      monthViewArrows = monthContainer.querySelectorAll<HTMLButtonElement>(
+        'button.react-calendar__navigation__arrow',
+      );
     });
 
     it('jumps 12 months back on prev2 button click for month view', async () => {
-      const prev2 = monthViewArrows[0] as HTMLButtonElement;
+      const prev2 = monthViewArrows[0];
+      assert(prev2);
 
       await userEvent.click(prev2);
 
@@ -228,7 +228,8 @@ describe('Navigation', () => {
     });
 
     it('jumps 1 month back on prev button click for month view', async () => {
-      const prev = monthViewArrows[1] as HTMLButtonElement;
+      const prev = monthViewArrows[1];
+      assert(prev);
 
       await userEvent.click(prev);
 
@@ -236,7 +237,8 @@ describe('Navigation', () => {
     });
 
     it('jumps 1 month forward on next button click for month view', async () => {
-      const next = monthViewArrows[2] as HTMLButtonElement;
+      const next = monthViewArrows[2];
+      assert(next);
 
       await userEvent.click(next);
 
@@ -244,7 +246,8 @@ describe('Navigation', () => {
     });
 
     it('jumps 12 months forward on next2 button click for month view', async () => {
-      const next2 = monthViewArrows[3] as HTMLButtonElement;
+      const next2 = monthViewArrows[3];
+      assert(next2);
 
       await userEvent.click(next2);
 
@@ -261,11 +264,14 @@ describe('Navigation', () => {
         <Navigation {...defaultProps} setActiveStartDate={yearSetActiveStartDateFn} view="year" />,
       );
 
-      yearViewArrows = yearContainer.querySelectorAll('button.react-calendar__navigation__arrow');
+      yearViewArrows = yearContainer.querySelectorAll<HTMLButtonElement>(
+        'button.react-calendar__navigation__arrow',
+      );
     });
 
     it('jumps 10 years back on prev2 button click for year view', async () => {
-      const prev2 = yearViewArrows[0] as HTMLButtonElement;
+      const prev2 = yearViewArrows[0];
+      assert(prev2);
 
       await userEvent.click(prev2);
 
@@ -273,7 +279,8 @@ describe('Navigation', () => {
     });
 
     it('jumps 1 year back on prev button click for year view', async () => {
-      const prev2 = yearViewArrows[1] as HTMLButtonElement;
+      const prev2 = yearViewArrows[1];
+      assert(prev2);
 
       await userEvent.click(prev2);
 
@@ -281,7 +288,8 @@ describe('Navigation', () => {
     });
 
     it('jumps 1 year forward on next button click for year view', async () => {
-      const next = yearViewArrows[2] as HTMLButtonElement;
+      const next = yearViewArrows[2];
+      assert(next);
 
       await userEvent.click(next);
 
@@ -289,7 +297,8 @@ describe('Navigation', () => {
     });
 
     it('jumps 10 years forward on next2 button click for year view', async () => {
-      const next2 = yearViewArrows[3] as HTMLButtonElement;
+      const next2 = yearViewArrows[3];
+      assert(next2);
 
       await userEvent.click(next2);
 
@@ -310,13 +319,14 @@ describe('Navigation', () => {
         />,
       );
 
-      decadeViewArrows = decadeContainer.querySelectorAll(
+      decadeViewArrows = decadeContainer.querySelectorAll<HTMLButtonElement>(
         'button.react-calendar__navigation__arrow',
       );
     });
 
     it('jumps 10 decades back on prev2 button click for decade view', async () => {
-      const prev2 = decadeViewArrows[0] as HTMLButtonElement;
+      const prev2 = decadeViewArrows[0];
+      assert(prev2);
 
       await userEvent.click(prev2);
 
@@ -324,7 +334,8 @@ describe('Navigation', () => {
     });
 
     it('jumps 1 decade back on prev button click for decade view', async () => {
-      const prev = decadeViewArrows[1] as HTMLButtonElement;
+      const prev = decadeViewArrows[1];
+      assert(prev);
 
       await userEvent.click(prev);
 
@@ -332,7 +343,8 @@ describe('Navigation', () => {
     });
 
     it('jumps 1 decade forward on next button click for decade view', async () => {
-      const next = decadeViewArrows[2] as HTMLButtonElement;
+      const next = decadeViewArrows[2];
+      assert(next);
 
       await userEvent.click(next);
 
@@ -340,7 +352,8 @@ describe('Navigation', () => {
     });
 
     it('jumps 10 decades forward on next2 button click for decade view', async () => {
-      const next2 = decadeViewArrows[3] as HTMLButtonElement;
+      const next2 = decadeViewArrows[3];
+      assert(next2);
 
       await userEvent.click(next2);
 
@@ -361,13 +374,14 @@ describe('Navigation', () => {
         />,
       );
 
-      centuryViewArrows = centuryContainer.querySelectorAll(
+      centuryViewArrows = centuryContainer.querySelectorAll<HTMLButtonElement>(
         'button.react-calendar__navigation__arrow',
       );
     });
 
     it('jumps 1 century back on prev button click for century view', async () => {
-      const prev = centuryViewArrows[0] as HTMLButtonElement;
+      const prev = centuryViewArrows[0];
+      assert(prev);
 
       await userEvent.click(prev);
 
@@ -375,7 +389,8 @@ describe('Navigation', () => {
     });
 
     it('jumps 1 century forward on next button click for century view', async () => {
-      const next = centuryViewArrows[1] as HTMLButtonElement;
+      const next = centuryViewArrows[1];
+      assert(next);
 
       await userEvent.click(next);
 

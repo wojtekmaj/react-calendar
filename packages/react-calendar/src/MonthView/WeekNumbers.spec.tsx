@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { assert, describe, expect, it, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 
@@ -114,7 +114,9 @@ describe('.react-calendar__month-view__weekNumbers', () => {
       />,
     );
 
-    const firstChild = container.querySelector('button.react-calendar__tile') as HTMLButtonElement;
+    const firstChild = container.querySelector('button.react-calendar__tile');
+    assert(firstChild);
+
     await userEvent.click(firstChild);
 
     expect(onClickWeekNumber).toHaveBeenCalledWith(52, new Date(2016, 11, 26), expect.any(Object));
@@ -130,7 +132,9 @@ describe('.react-calendar__month-view__weekNumbers', () => {
       />,
     );
 
-    const firstChild = container.querySelector('button.react-calendar__tile') as HTMLButtonElement;
+    const firstChild = container.querySelector('button.react-calendar__tile');
+    assert(firstChild);
+
     await userEvent.click(firstChild);
 
     expect(onClickWeekNumber).toHaveBeenCalledWith(1, new Date(2017, 0, 1), expect.any(Object));

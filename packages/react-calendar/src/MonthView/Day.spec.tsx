@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { assert, describe, expect, it, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 
@@ -107,7 +107,10 @@ describe('Day', () => {
 
     const { container } = await render(<Day {...tileProps} date={date} onClick={onClick} />);
 
-    await userEvent.click(container.querySelector('.react-calendar__tile') as HTMLDivElement);
+    const tile = container.querySelector('.react-calendar__tile');
+    assert(tile);
+
+    await userEvent.click(tile);
 
     expect(onClick).toHaveBeenCalled();
     expect(onClick).toHaveBeenCalledWith(date, expect.any(Object));
@@ -121,7 +124,9 @@ describe('Day', () => {
       <Day {...tileProps} date={date} onMouseOver={onMouseOver} />,
     );
 
-    const tile = container.querySelector('.react-calendar__tile') as HTMLDivElement;
+    const tile = container.querySelector('.react-calendar__tile');
+    assert(tile);
+
     await userEvent.hover(tile);
 
     expect(onMouseOver).toHaveBeenCalled();
@@ -136,7 +141,9 @@ describe('Day', () => {
       <Day {...tileProps} date={date} onMouseOver={onMouseOver} />,
     );
 
-    const tile = container.querySelector('.react-calendar__tile') as HTMLDivElement;
+    const tile = container.querySelector<HTMLButtonElement>('.react-calendar__tile');
+    assert(tile);
+
     tile.focus();
 
     expect(onMouseOver).toHaveBeenCalled();

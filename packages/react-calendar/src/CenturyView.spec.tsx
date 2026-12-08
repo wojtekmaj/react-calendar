@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { assert, describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-react';
 import { getDecadeEnd, getDecadeStart } from '@wojtekmaj/date-utils';
 
@@ -70,8 +70,8 @@ describe('CenturyView', () => {
 
     const { container } = await render(<CenturyView {...defaultProps} tileContent={tileContent} />);
 
-    const firstDayTile = container.querySelector('.react-calendar__tile') as HTMLDivElement;
-    const firstDayTileContent = firstDayTile.querySelector('.testContent');
+    const firstDayTile = container.querySelector('.react-calendar__tile');
+    const firstDayTileContent = firstDayTile?.querySelector('.testContent');
 
     expect(firstDayTileContent).toBeInTheDocument();
   });
@@ -94,10 +94,8 @@ describe('CenturyView', () => {
       />,
     );
 
-    const tiles = container.querySelectorAll('.react-calendar__tile');
-
-    const firstDayTile = tiles[0] as HTMLDivElement;
-    const secondDayTile = tiles[1] as HTMLDivElement;
+    const [firstDayTile, secondDayTile] = container.querySelectorAll('.react-calendar__tile');
+    assert(firstDayTile && secondDayTile);
 
     const firstDayTileContent = firstDayTile.querySelector('.testContent');
     const secondDayTileContent = secondDayTile.querySelector('.testContent');

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { assert, describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-react';
 
 import YearView from './YearView.js';
@@ -18,8 +18,8 @@ describe('YearView', () => {
       <YearView {...defaultProps} activeStartDate={activeStartDate} />,
     );
 
-    const firstDayTile = container.querySelector('.react-calendar__tile') as HTMLDivElement;
-    const firstDayTileTimeAbbr = firstDayTile.querySelector('abbr');
+    const firstDayTile = container.querySelector('.react-calendar__tile');
+    const firstDayTileTimeAbbr = firstDayTile?.querySelector('abbr');
 
     expect(firstDayTileTimeAbbr).toHaveAccessibleName(format(activeStartDate));
   });
@@ -68,8 +68,8 @@ describe('YearView', () => {
 
     const { container } = await render(<YearView {...defaultProps} tileContent={tileContent} />);
 
-    const firstDayTile = container.querySelector('.react-calendar__tile') as HTMLDivElement;
-    const firstDayTileContent = firstDayTile.querySelector('.testContent');
+    const firstDayTile = container.querySelector('.react-calendar__tile');
+    const firstDayTileContent = firstDayTile?.querySelector('.testContent');
 
     expect(firstDayTileContent).toBeInTheDocument();
   });
@@ -88,10 +88,8 @@ describe('YearView', () => {
       <YearView {...defaultProps} activeStartDate={activeStartDate} tileContent={tileContentFn} />,
     );
 
-    const tiles = container.querySelectorAll('.react-calendar__tile');
-
-    const firstDayTile = tiles[0] as HTMLDivElement;
-    const secondDayTile = tiles[1] as HTMLDivElement;
+    const [firstDayTile, secondDayTile] = container.querySelectorAll('.react-calendar__tile');
+    assert(firstDayTile && secondDayTile);
 
     const firstDayTileContent = firstDayTile.querySelector('.testContent');
     const secondDayTileContent = secondDayTile.querySelector('.testContent');

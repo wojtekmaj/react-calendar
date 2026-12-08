@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { assert, describe, expect, it, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 
@@ -26,7 +26,8 @@ describe('<Tile /> component', () => {
 
     const { container } = await render(<Tile {...defaultProps} onClick={onClick} />);
 
-    const button = container.querySelector('button') as HTMLButtonElement;
+    const button = container.querySelector('button');
+    assert(button);
 
     await userEvent.click(button);
 
