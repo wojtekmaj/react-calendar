@@ -116,6 +116,33 @@ describe('MonthView', () => {
     expect(secondDayTileContent).not.toBeInTheDocument();
   });
 
+  it('applies tileProps to its tiles conditionally when given a function', async () => {
+    const activeStartDate = new Date(2017, 0, 1);
+    const tilePropsFn = ({ date }: { date: Date }) => {
+      if (date.getTime() === activeStartDate.getTime()) {
+        return { 'data-first-day': 'true', style: { backgroundColor: 'rgb(255, 0, 0)' } };
+      }
+
+      return null;
+    };
+
+    const { container } = await render(
+      <MonthView
+        {...defaultProps}
+        activeStartDate={activeStartDate}
+        showNeighboringMonth={false}
+        tileProps={tilePropsFn}
+      />,
+    );
+
+    const [firstDayTile, secondDayTile] = container.querySelectorAll('.react-calendar__tile');
+    assert(firstDayTile && secondDayTile);
+
+    expect(firstDayTile).toHaveAttribute('data-first-day', 'true');
+    expect((firstDayTile as HTMLElement).style.backgroundColor).toBe('rgb(255, 0, 0)');
+    expect(secondDayTile).not.toHaveAttribute('data-first-day');
+  });
+
   it('does not render WeekNumbers component by default', async () => {
     const { container } = await render(<MonthView {...defaultProps} />);
 

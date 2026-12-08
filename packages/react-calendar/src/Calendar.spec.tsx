@@ -1228,4 +1228,26 @@ describe('Calendar', () => {
 
     expect(decade).toHaveTextContent('Year – Year');
   });
+
+  it.each(['month', 'year', 'decade', 'century'] as const)(
+    'passes tileProps to %s view tiles',
+    async (view) => {
+      const { container } = await render(
+        <Calendar
+          activeStartDate={new Date(2020, 0, 1)}
+          tileProps={({ view: tileView }) => ({
+            'data-tile-view': tileView,
+            style: { color: 'rgb(1, 2, 3)' },
+          })}
+          view={view}
+        />,
+      );
+
+      const tile = container.querySelector('.react-calendar__tile') as HTMLElement | null;
+      assert(tile);
+
+      expect(tile).toHaveAttribute('data-tile-view', view);
+      expect(tile.style.color).toBe('rgb(1, 2, 3)');
+    },
+  );
 });

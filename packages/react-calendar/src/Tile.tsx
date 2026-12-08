@@ -3,9 +3,11 @@ import clsx from 'clsx';
 
 import type {
   ClassName,
+  TileButtonProps,
   TileClassNameFunc,
   TileContentFunc,
   TileDisabledFunc,
+  TilePropsFunc,
   View,
 } from './shared/types.js';
 
@@ -67,6 +69,12 @@ type TileProps = {
    */
   tileDisabled?: TileDisabledFunc;
   /**
+   * Pass custom HTML button attributes (e.g. `style`, `data-*`, `aria-*`) or a function returning them to apply to a given calendar item.
+   *
+   * @example ({ activeStartDate, date, view }) => view === 'month' && date.getDay() === 0 ? { style: { backgroundColor: 'red' } } : null
+   */
+  tileProps?: TilePropsFunc | TileButtonProps;
+  /**
    * Determines which calendar view shall be opened. Does not disable navigation. Can be `"month"`, `"year"`, `"decade"` or `"century"`.
    *
    * @example 'year'
@@ -92,6 +100,7 @@ export default function Tile(props: TileProps): React.ReactElement {
     tileClassName: tileClassNameProps,
     tileContent: tileContentProps,
     tileDisabled,
+    tileProps: tilePropsProps,
     view,
   } = props;
 
@@ -107,19 +116,61 @@ export default function Tile(props: TileProps): React.ReactElement {
     return typeof tileContentProps === 'function' ? tileContentProps(args) : tileContentProps;
   }, [activeStartDate, date, tileContentProps, view]);
 
+  const extraTileProps = useMemo(() => {
+    const args = { activeStartDate, date, view };
+
+    return (
+      (typeof tilePropsProps === 'function' ? tilePropsProps(args) : tilePropsProps) ?? undefined
+    );
+  }, [activeStartDate, date, tilePropsProps, view]);
+
+  const {
+    className: tilePropClassName,
+    disabled: tilePropDisabled,
+    onClick: tilePropOnClick,
+    onFocus: tilePropOnFocus,
+    onMouseOver: tilePropOnMouseOver,
+    style: tilePropStyle,
+    type: tilePropType,
+    ...restTileProps
+  } = extraTileProps ?? {};
+
   return (
     <button
-      className={clsx(classes, tileClassName)}
+      {...restTileProps}
+      className={clsx(classes, tileClassName, tilePropClassName)}
       disabled={
         (minDate && minDateTransform(minDate) > date) ||
         (maxDate && maxDateTransform(maxDate) < date) ||
-        tileDisabled?.({ activeStartDate, date, view })
+        tileDisabled?.({ activeStartDate, date, view }) ||
+        tilePropDisabled
       }
-      onClick={onClick ? (event) => onClick(date, event) : undefined}
-      onFocus={onMouseOver ? () => onMouseOver(date) : undefined}
-      onMouseOver={onMouseOver ? () => onMouseOver(date) : undefined}
-      style={style}
-      type="button"
+      onClick={
+        onClick || tilePropOnClick
+          ? (event) => {
+              tilePropOnClick?.(event);
+              onClick?.(date, event);
+            }
+          : undefined
+      }
+      onFocus={
+        onMouseOver || tilePropOnFocus
+          ? (event) => {
+              tilePropOnFocus?.(event);
+              onMouseOver?.(date);
+            }
+          : undefined
+      }
+      onMouseOver={
+        onMouseOver || tilePropOnMouseOver
+          ? (event) => {
+              tilePropOnMouseOver?.(event);
+              onMouseOver?.(date);
+            }
+          : undefined
+      }
+      style={tilePropStyle ? { ...style, ...tilePropStyle } : style}
+      type={tilePropType ?? 'button'}
     >
       {formatAbbr ? <abbr aria-label={formatAbbr(locale, date)}>{children}</abbr> : children}
       {tileContent}
