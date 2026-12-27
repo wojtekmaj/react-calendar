@@ -236,4 +236,97 @@ describe('<Tile /> component', () => {
 
     expect(button).toBeDisabled();
   });
+
+  it('calls tileProps properly and memoizes result', async () => {
+    const activeStartDate = new Date(2019, 5, 1);
+    const date = new Date(2019, 5, 15);
+    const tileProps = vi.fn();
+    const view = 'month';
+
+    const { rerender } = await render(
+      <Tile
+        {...defaultProps}
+        activeStartDate={activeStartDate}
+        date={date}
+        tileProps={tileProps}
+        view={view}
+      />,
+    );
+
+    // Trigger any unrelated prop change
+    await rerender(
+      <Tile
+        {...defaultProps}
+        activeStartDate={activeStartDate}
+        date={date}
+        tileClassName="a"
+        tileProps={tileProps}
+        view={view}
+      />,
+    );
+
+    expect(tileProps).toHaveBeenCalledTimes(1);
+    expect(tileProps).toHaveBeenCalledWith({
+      activeStartDate,
+      date,
+      view,
+    });
+  });
+
+  it('applies tileProps object and function attributes without clobbering defaults', async () => {
+    const customClick = vi.fn();
+    const internalClick = vi.fn();
+    const customFocus = vi.fn();
+    const internalMouseOver = vi.fn();
+
+    const { container } = await render(
+      <Tile
+        {...defaultProps}
+        classes={['base-tile']}
+        onClick={internalClick}
+        onMouseOver={internalMouseOver}
+        style={{ color: 'rgb(0, 0, 255)' }}
+        tileClassName="from-tileClassName"
+        tileProps={() => ({
+          'aria-label': 'Special day',
+          className: 'from-tileProps',
+          'data-custom': 'yes',
+          onClick: customClick,
+          onFocus: customFocus,
+          style: { backgroundColor: 'rgb(255, 0, 0)' },
+        })}
+      />,
+    );
+
+    const button = container.querySelector('button');
+    assert(button);
+
+    expect(button).toHaveClass('base-tile', 'from-tileClassName', 'from-tileProps');
+    expect(button).toHaveAttribute('aria-label', 'Special day');
+    expect(button).toHaveAttribute('data-custom', 'yes');
+    expect(button.style.color).toBe('rgb(0, 0, 255)');
+    expect(button.style.backgroundColor).toBe('rgb(255, 0, 0)');
+
+    await userEvent.click(button);
+    expect(customClick).toHaveBeenCalledTimes(1);
+    expect(internalClick).toHaveBeenCalledTimes(1);
+
+    button.focus();
+    expect(customFocus).toHaveBeenCalledTimes(1);
+    expect(internalMouseOver).toHaveBeenCalledWith(defaultProps.date);
+  });
+
+  it('applies static tileProps object and handles disabled/null safely', async () => {
+    const { container, rerender } = await render(
+      <Tile {...defaultProps} tileProps={{ 'data-static': 'ok', disabled: true }} />,
+    );
+
+    const button = container.querySelector('button');
+    assert(button);
+    expect(button).toHaveAttribute('data-static', 'ok');
+    expect(button).toBeDisabled();
+
+    await rerender(<Tile {...defaultProps} tileProps={() => null} />);
+    expect(button).not.toBeDisabled();
+  });
 });

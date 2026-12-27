@@ -57,8 +57,14 @@ export type TileArgs = {
   view: View;
 };
 
+export type TileButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
+  [key: `data-${string}`]: string | number | boolean | undefined;
+};
+
 export type TileClassNameFunc = (args: TileArgs) => ClassName;
 
 export type TileContentFunc = (args: TileArgs) => React.ReactNode;
 
 export type TileDisabledFunc = (args: TileArgs) => boolean;
+
+export type TilePropsFunc = (args: TileArgs) => TileButtonProps | null | undefined;

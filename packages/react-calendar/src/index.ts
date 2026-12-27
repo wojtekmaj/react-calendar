@@ -13,9 +13,11 @@ export type {
   OnClickFunc,
   OnClickWeekNumberFunc,
   TileArgs,
+  TileButtonProps,
   TileClassNameFunc,
   TileContentFunc,
   TileDisabledFunc,
+  TilePropsFunc,
 } from './shared/types.js';
 export { Calendar, CenturyView, DecadeView, MonthView, Navigation, YearView };
 
