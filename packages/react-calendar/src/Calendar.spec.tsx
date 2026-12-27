@@ -1228,4 +1228,28 @@ describe('Calendar', () => {
 
     expect(decade).toHaveTextContent('Year – Year');
   });
+
+  it('passes weekNumberClassName and weekNumberContent to WeekNumbers when showWeekNumbers is true', async () => {
+    const { container } = await render(
+      <Calendar
+        activeStartDate={new Date(2018, 0, 1)}
+        calendarType="iso8601"
+        showWeekNumbers
+        view="month"
+        weekNumberClassName={({ weekNumber }) => (weekNumber === 1 ? 'first-week' : null)}
+        weekNumberContent={({ weekNumber }) =>
+          weekNumber === 1 ? <span data-testid="week-badge">First</span> : null
+        }
+      />,
+    );
+
+    const weekTiles = container.querySelectorAll(
+      '.react-calendar__month-view__weekNumbers .react-calendar__tile',
+    );
+
+    expect(weekTiles[0]).toHaveClass('first-week');
+    expect(weekTiles[1]).not.toHaveClass('first-week');
+    expect(weekTiles[0]?.querySelector('[data-testid="week-badge"]')).toHaveTextContent('First');
+    expect(weekTiles[1]?.querySelector('[data-testid="week-badge"]')).not.toBeInTheDocument();
+  });
 });

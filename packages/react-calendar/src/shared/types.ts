@@ -62,3 +62,12 @@ export type TileClassNameFunc = (args: TileArgs) => ClassName;
 export type TileContentFunc = (args: TileArgs) => React.ReactNode;
 
 export type TileDisabledFunc = (args: TileArgs) => boolean;
+
+export type WeekNumberArgs = {
+  date: Date;
+  weekNumber: number;
+};
+
+export type WeekNumberClassNameFunc = (args: WeekNumberArgs) => ClassName;
+
+export type WeekNumberContentFunc = (args: WeekNumberArgs) => React.ReactNode;

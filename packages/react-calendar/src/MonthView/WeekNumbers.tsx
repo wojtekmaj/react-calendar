@@ -5,7 +5,13 @@ import WeekNumber from './WeekNumber.js';
 
 import { getBeginOfWeek, getDayOfWeek, getWeekNumber } from '../shared/dates.js';
 
-import type { CalendarType, OnClickWeekNumberFunc } from '../shared/types.js';
+import type {
+  CalendarType,
+  ClassName,
+  OnClickWeekNumberFunc,
+  WeekNumberClassNameFunc,
+  WeekNumberContentFunc,
+} from '../shared/types.js';
 
 type WeekNumbersProps = {
   /**
@@ -34,11 +40,33 @@ type WeekNumbersProps = {
    * @example true
    */
   showFixedNumberOfWeeks?: boolean;
+  /**
+   * Class name(s) that will be applied to a given week number item.
+   *
+   * @example 'class1 class2'
+   * @example ['class1', 'class2 class3']
+   * @example ({ weekNumber }) => weekNumber % 2 === 0 ? 'even-week' : null
+   */
+  weekNumberClassName?: WeekNumberClassNameFunc | ClassName;
+  /**
+   * Allows to render custom content within a given week number item.
+   *
+   * @example 'Sample'
+   * @example ({ weekNumber }) => weekNumber === 1 ? <p>New Year!</p> : null
+   */
+  weekNumberContent?: WeekNumberContentFunc | React.ReactNode;
 };
 
 export default function WeekNumbers(props: WeekNumbersProps): React.ReactElement {
-  const { activeStartDate, calendarType, onClickWeekNumber, onMouseLeave, showFixedNumberOfWeeks } =
-    props;
+  const {
+    activeStartDate,
+    calendarType,
+    onClickWeekNumber,
+    onMouseLeave,
+    showFixedNumberOfWeeks,
+    weekNumberClassName,
+    weekNumberContent,
+  } = props;
 
   const numberOfWeeks = (() => {
     if (showFixedNumberOfWeeks) {
@@ -88,6 +116,8 @@ export default function WeekNumbers(props: WeekNumbersProps): React.ReactElement
             date={date}
             onClickWeekNumber={onClickWeekNumber}
             weekNumber={weekNumber}
+            weekNumberClassName={weekNumberClassName}
+            weekNumberContent={weekNumberContent}
           />
         );
       })}

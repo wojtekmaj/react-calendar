@@ -52,6 +52,8 @@ export default function MonthView(props: MonthViewProps): React.ReactElement {
     formatWeekday,
     onClickWeekNumber,
     showWeekNumbers,
+    weekNumberClassName,
+    weekNumberContent,
     ...childProps
   } = props;
 
@@ -79,6 +81,8 @@ export default function MonthView(props: MonthViewProps): React.ReactElement {
         onClickWeekNumber={onClickWeekNumber}
         onMouseLeave={onMouseLeave}
         showFixedNumberOfWeeks={showFixedNumberOfWeeks}
+        weekNumberClassName={weekNumberClassName}
+        weekNumberContent={weekNumberContent}
       />
     );
   }
