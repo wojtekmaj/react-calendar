@@ -549,7 +549,7 @@ function getActiveStartDate({
       minDate,
       maxDate,
       maxDetail,
-    }) || new Date();
+    }) || between(new Date(), minDate, maxDate);
 
   return getBegin(rangeType, valueFrom);
 }
