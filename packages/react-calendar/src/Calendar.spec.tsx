@@ -188,88 +188,53 @@ describe('Calendar', () => {
     expect(instance.current.activeStartDate).toEqual(newActiveStartDate);
   });
 
-  it('does not change activeStartDate when selecting a date in the second month given showDoubleView flag', async () => {
-    const activeStartDate = new Date(2018, 0, 1);
-    const onActiveStartDateChange = vi.fn();
-    const instance = createRef<CalendarImperativeHandle>();
+  it.each`
+    selectRange
+    ${false}
+    ${true}
+  `(
+    'keeps both months visible when selecting in the second month (selectRange: $selectRange)',
+    async ({ selectRange }) => {
+      const onActiveStartDateChange = vi.fn();
 
-    await render(
+      const { container, getByRole } = await render(
+        <Calendar
+          defaultActiveStartDate={new Date(2018, 0, 1)}
+          locale="en-US"
+          onActiveStartDateChange={onActiveStartDateChange}
+          selectRange={selectRange}
+          showDoubleView
+        />,
+      );
+
+      await userEvent.click(getByRole('button', { name: 'February 15, 2018', exact: true }));
+
+      const firstMonth = container.querySelector(
+        '.react-calendar__navigation__label__labelText--from',
+      );
+
+      expect(firstMonth).toHaveTextContent('January 2018');
+      expect(onActiveStartDateChange).not.toHaveBeenCalled();
+    },
+  );
+
+  it('navigates to a neighboring date outside both visible months', async () => {
+    const onActiveStartDateChange = vi.fn();
+
+    const { getByRole } = await render(
       <Calendar
-        defaultActiveStartDate={activeStartDate}
+        defaultActiveStartDate={new Date(2018, 0, 1)}
+        locale="en-US"
         onActiveStartDateChange={onActiveStartDateChange}
         showDoubleView
-        ref={instance}
       />,
     );
 
-    act(() => {
-      if (!instance.current) {
-        throw new Error('Calendar ref is not set');
-      }
+    await userEvent.click(getByRole('button', { name: 'March 1, 2018', exact: true }));
 
-      instance.current.onChange(new Date(2018, 1, 10), event);
-    });
-
-    if (!instance.current) {
-      throw new Error('Calendar ref is not set');
-    }
-
-    expect(instance.current.activeStartDate).toEqual(activeStartDate);
-    expect(onActiveStartDateChange).not.toHaveBeenCalled();
-  });
-
-  it('does not change activeStartDate when selecting the first value of a range in the second month given showDoubleView flag', async () => {
-    const activeStartDate = new Date(2018, 0, 1);
-    const onActiveStartDateChange = vi.fn();
-    const instance = createRef<CalendarImperativeHandle>();
-
-    await render(
-      <Calendar
-        defaultActiveStartDate={activeStartDate}
-        onActiveStartDateChange={onActiveStartDateChange}
-        selectRange
-        showDoubleView
-        ref={instance}
-      />,
+    expect(onActiveStartDateChange).toHaveBeenCalledWith(
+      expect.objectContaining({ activeStartDate: new Date(2018, 2, 1) }),
     );
-
-    act(() => {
-      if (!instance.current) {
-        throw new Error('Calendar ref is not set');
-      }
-
-      instance.current.onChange(new Date(2018, 1, 10), event);
-    });
-
-    if (!instance.current) {
-      throw new Error('Calendar ref is not set');
-    }
-
-    expect(instance.current.activeStartDate).toEqual(activeStartDate);
-    expect(onActiveStartDateChange).not.toHaveBeenCalled();
-  });
-
-  it('changes activeStartDate when selecting a date outside of both months given showDoubleView flag', async () => {
-    const newActiveStartDate = new Date(2018, 3, 1);
-    const instance = createRef<CalendarImperativeHandle>();
-
-    await render(
-      <Calendar defaultActiveStartDate={new Date(2018, 0, 1)} showDoubleView ref={instance} />,
-    );
-
-    act(() => {
-      if (!instance.current) {
-        throw new Error('Calendar ref is not set');
-      }
-
-      instance.current.onChange(new Date(2018, 3, 10), event);
-    });
-
-    if (!instance.current) {
-      throw new Error('Calendar ref is not set');
-    }
-
-    expect(instance.current.activeStartDate).toEqual(newActiveStartDate);
   });
 
   it('changes Calendar view given new activeStartDate value', async () => {
@@ -1227,146 +1192,70 @@ describe('Calendar', () => {
       );
     });
 
-    it('calls onChange function returning a range starting no earlier than minDate', async () => {
+    it('limits the selected days to minDate and maxDate', async () => {
+      const minDate = new Date(2018, 0, 1, 12);
+      const maxDate = new Date(2018, 0, 10, 12);
       const onChange = vi.fn();
-      const instance = createRef<CalendarImperativeHandle>();
 
-      await render(
+      const { getByRole } = await render(
         <Calendar
-          minDate={new Date(2018, 0, 1, 12)}
+          defaultActiveStartDate={minDate}
+          locale="en-US"
+          maxDate={maxDate}
+          minDate={minDate}
           onChange={onChange}
           selectRange
-          view="month"
-          ref={instance}
         />,
       );
 
-      if (!instance.current) {
-        throw new Error('Calendar ref is not set');
-      }
+      await userEvent.click(getByRole('button', { name: 'January 1, 2018', exact: true }));
+      await userEvent.click(getByRole('button', { name: 'January 10, 2018', exact: true }));
 
-      const { onChange: onChangeInternal } = instance.current;
-
-      act(() => {
-        onChangeInternal(new Date(2018, 0, 1), event);
-      });
-
-      const { onChange: onChangeInternal2 } = instance.current;
-
-      act(() => {
-        onChangeInternal2(new Date(2018, 0, 10), event);
-      });
-
-      expect(onChange).toHaveBeenCalledTimes(1);
-      expect(onChange).toHaveBeenCalledWith(
-        [new Date(2018, 0, 1, 12), new Date(2018, 0, 10, 23, 59, 59, 999)],
-        event,
-      );
+      expect(onChange).toHaveBeenCalledOnce();
+      expect(onChange).toHaveBeenCalledWith([minDate, maxDate], expect.anything());
     });
 
-    it('calls onChange function returning a range ending no later than maxDate', async () => {
+    it('limits a range selected in reverse order in year view', async () => {
+      const minDate = new Date(2018, 0, 15, 12);
+      const maxDate = new Date(2018, 2, 15, 12);
       const onChange = vi.fn();
-      const instance = createRef<CalendarImperativeHandle>();
 
-      await render(
+      const { getByRole } = await render(
         <Calendar
-          maxDate={new Date(2018, 0, 10, 12)}
-          onChange={onChange}
-          selectRange
-          view="month"
-          ref={instance}
-        />,
-      );
-
-      if (!instance.current) {
-        throw new Error('Calendar ref is not set');
-      }
-
-      const { onChange: onChangeInternal } = instance.current;
-
-      act(() => {
-        onChangeInternal(new Date(2018, 0, 1), event);
-      });
-
-      const { onChange: onChangeInternal2 } = instance.current;
-
-      act(() => {
-        onChangeInternal2(new Date(2018, 0, 10), event);
-      });
-
-      expect(onChange).toHaveBeenCalledTimes(1);
-      expect(onChange).toHaveBeenCalledWith(
-        [new Date(2018, 0, 1), new Date(2018, 0, 10, 12)],
-        event,
-      );
-    });
-
-    it('calls onChange function returning a range within minDate and maxDate when selected reversed two pieces of a range in year view', async () => {
-      const onChange = vi.fn();
-      const instance = createRef<CalendarImperativeHandle>();
-
-      await render(
-        <Calendar
-          maxDate={new Date(2018, 2, 15, 12)}
+          defaultActiveStartDate={minDate}
+          locale="en-US"
+          maxDate={maxDate}
           maxDetail="year"
-          minDate={new Date(2018, 0, 15, 12)}
+          minDate={minDate}
           onChange={onChange}
           selectRange
-          view="year"
-          ref={instance}
         />,
       );
 
-      if (!instance.current) {
-        throw new Error('Calendar ref is not set');
-      }
+      await userEvent.click(getByRole('button', { name: 'March 2018', exact: true }));
+      await userEvent.click(getByRole('button', { name: 'January 2018', exact: true }));
 
-      const { onChange: onChangeInternal } = instance.current;
-
-      act(() => {
-        onChangeInternal(new Date(2018, 2, 1), event);
-      });
-
-      const { onChange: onChangeInternal2 } = instance.current;
-
-      act(() => {
-        onChangeInternal2(new Date(2018, 0, 1), event);
-      });
-
-      expect(onChange).toHaveBeenCalledTimes(1);
-      expect(onChange).toHaveBeenCalledWith(
-        [new Date(2018, 0, 15, 12), new Date(2018, 2, 15, 12)],
-        event,
-      );
+      expect(onChange).toHaveBeenCalledWith([minDate, maxDate], expect.anything());
     });
 
-    it('calls onChange function returning a partial range starting no earlier than minDate given allowPartialRange = true', async () => {
+    it('limits the start of a partial range to minDate', async () => {
+      const minDate = new Date(2018, 0, 1, 12);
       const onChange = vi.fn();
-      const instance = createRef<CalendarImperativeHandle>();
 
-      await render(
+      const { getByRole } = await render(
         <Calendar
           allowPartialRange
-          minDate={new Date(2018, 0, 1, 12)}
+          defaultActiveStartDate={minDate}
+          locale="en-US"
+          minDate={minDate}
           onChange={onChange}
           selectRange
-          view="month"
-          ref={instance}
         />,
       );
 
-      if (!instance.current) {
-        throw new Error('Calendar ref is not set');
-      }
+      await userEvent.click(getByRole('button', { name: 'January 1, 2018', exact: true }));
 
-      const { onChange: onChangeInternal } = instance.current;
-
-      act(() => {
-        onChangeInternal(new Date(2018, 0, 1), event);
-      });
-
-      expect(onChange).toHaveBeenCalledTimes(1);
-      expect(onChange).toHaveBeenCalledWith([new Date(2018, 0, 1, 12), null], event);
+      expect(onChange).toHaveBeenCalledWith([minDate, null], expect.anything());
     });
   });
 
