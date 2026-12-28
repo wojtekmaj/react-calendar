@@ -188,6 +188,55 @@ describe('Calendar', () => {
     expect(instance.current.activeStartDate).toEqual(newActiveStartDate);
   });
 
+  it.each`
+    selectRange
+    ${false}
+    ${true}
+  `(
+    'keeps both months visible when selecting in the second month (selectRange: $selectRange)',
+    async ({ selectRange }) => {
+      const onActiveStartDateChange = vi.fn();
+
+      const { container, getByRole } = await render(
+        <Calendar
+          defaultActiveStartDate={new Date(2018, 0, 1)}
+          locale="en-US"
+          onActiveStartDateChange={onActiveStartDateChange}
+          selectRange={selectRange}
+          showDoubleView
+        />,
+      );
+
+      await userEvent.click(getByRole('button', { name: 'February 15, 2018', exact: true }));
+
+      const firstMonth = container.querySelector(
+        '.react-calendar__navigation__label__labelText--from',
+      );
+
+      expect(firstMonth).toHaveTextContent('January 2018');
+      expect(onActiveStartDateChange).not.toHaveBeenCalled();
+    },
+  );
+
+  it('navigates to a neighboring date outside both visible months', async () => {
+    const onActiveStartDateChange = vi.fn();
+
+    const { getByRole } = await render(
+      <Calendar
+        defaultActiveStartDate={new Date(2018, 0, 1)}
+        locale="en-US"
+        onActiveStartDateChange={onActiveStartDateChange}
+        showDoubleView
+      />,
+    );
+
+    await userEvent.click(getByRole('button', { name: 'March 1, 2018', exact: true }));
+
+    expect(onActiveStartDateChange).toHaveBeenCalledWith(
+      expect.objectContaining({ activeStartDate: new Date(2018, 2, 1) }),
+    );
+  });
+
   it('changes Calendar view given new activeStartDate value', async () => {
     const activeStartDate = new Date(2017, 0, 1);
     const newActiveStartDate = new Date(2018, 0, 1);
@@ -1134,6 +1183,72 @@ describe('Calendar', () => {
         [new Date(2018, 0, 1), new Date(2018, 6, 1, 23, 59, 59, 999)],
         event,
       );
+    });
+
+    it('limits the selected days to minDate and maxDate', async () => {
+      const minDate = new Date(2018, 0, 1, 12);
+      const maxDate = new Date(2018, 0, 10, 12);
+      const onChange = vi.fn();
+
+      const { getByRole } = await render(
+        <Calendar
+          defaultActiveStartDate={minDate}
+          locale="en-US"
+          maxDate={maxDate}
+          minDate={minDate}
+          onChange={onChange}
+          selectRange
+        />,
+      );
+
+      await userEvent.click(getByRole('button', { name: 'January 1, 2018', exact: true }));
+      await userEvent.click(getByRole('button', { name: 'January 10, 2018', exact: true }));
+
+      expect(onChange).toHaveBeenCalledOnce();
+      expect(onChange).toHaveBeenCalledWith([minDate, maxDate], expect.anything());
+    });
+
+    it('limits a range selected in reverse order in year view', async () => {
+      const minDate = new Date(2018, 0, 15, 12);
+      const maxDate = new Date(2018, 2, 15, 12);
+      const onChange = vi.fn();
+
+      const { getByRole } = await render(
+        <Calendar
+          defaultActiveStartDate={minDate}
+          locale="en-US"
+          maxDate={maxDate}
+          maxDetail="year"
+          minDate={minDate}
+          onChange={onChange}
+          selectRange
+        />,
+      );
+
+      await userEvent.click(getByRole('button', { name: 'March 2018', exact: true }));
+      await userEvent.click(getByRole('button', { name: 'January 2018', exact: true }));
+
+      expect(onChange).toHaveBeenCalledWith([minDate, maxDate], expect.anything());
+    });
+
+    it('limits the start of a partial range to minDate', async () => {
+      const minDate = new Date(2018, 0, 1, 12);
+      const onChange = vi.fn();
+
+      const { getByRole } = await render(
+        <Calendar
+          allowPartialRange
+          defaultActiveStartDate={minDate}
+          locale="en-US"
+          minDate={minDate}
+          onChange={onChange}
+          selectRange
+        />,
+      );
+
+      await userEvent.click(getByRole('button', { name: 'January 1, 2018', exact: true }));
+
+      expect(onChange).toHaveBeenCalledWith([minDate, null], expect.anything());
     });
   });
 
