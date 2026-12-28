@@ -1,6 +1,6 @@
 'use client';
 
-import { forwardRef, useCallback, useImperativeHandle, useState } from 'react';
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import clsx from 'clsx';
 
 import Navigation from './Calendar/Navigation.js';
@@ -675,6 +675,8 @@ const Calendar: React.ForwardRefExoticComponent<CalendarProps & React.RefAttribu
           ? toDate(defaultValue)
           : null,
     );
+    const viewContainerRef = useRef<HTMLDivElement>(null);
+    const viewToFocus = useRef<View | null>(null);
     const [viewState, setViewState] = useState<View | undefined>(defaultView);
 
     const activeStartDate =
@@ -809,6 +811,10 @@ const Calendar: React.ForwardRefExoticComponent<CalendarProps & React.RefAttribu
 
         setActiveStartDateState(nextActiveStartDate);
         setViewState(nextView);
+
+        if (event?.currentTarget?.matches(':focus')) {
+          viewToFocus.current = nextView;
+        }
 
         const args: OnArgs = {
           action: 'drillDown',
@@ -1012,6 +1018,14 @@ const Calendar: React.ForwardRefExoticComponent<CalendarProps & React.RefAttribu
       [activeStartDate, drillDown, drillUp, onChange, setActiveStartDate, value, view],
     );
 
+    useEffect(() => {
+      if (viewToFocus.current === view) {
+        viewContainerRef.current?.focus();
+      }
+
+      viewToFocus.current = null;
+    });
+
     function renderContent(next?: boolean) {
       const currentActiveStartDate = next
         ? getBeginNext(view, activeStartDate)
@@ -1140,6 +1154,8 @@ const Calendar: React.ForwardRefExoticComponent<CalendarProps & React.RefAttribu
           className={`${baseClassName}__viewContainer`}
           onBlur={selectRange ? onMouseLeave : undefined}
           onMouseLeave={selectRange ? onMouseLeave : undefined}
+          ref={viewContainerRef}
+          tabIndex={-1}
         >
           {renderContent()}
           {showDoubleView ? renderContent(true) : null}

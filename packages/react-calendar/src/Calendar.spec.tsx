@@ -541,6 +541,7 @@ describe('Calendar', () => {
 
       const label = container.querySelector('.react-calendar__navigation__label');
 
+      expect(container.querySelector('.react-calendar__viewContainer')).toHaveFocus();
       expect(label).toHaveAccessibleName('2011 – 2020');
     });
 
@@ -557,6 +558,7 @@ describe('Calendar', () => {
 
       await userEvent.click(tile);
 
+      expect(tile).toHaveFocus();
       expect(onDrillDown).toHaveBeenCalledWith({
         action: 'drillDown',
         activeStartDate: new Date(2001, 0, 1),
