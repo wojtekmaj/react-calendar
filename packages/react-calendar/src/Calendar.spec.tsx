@@ -421,6 +421,25 @@ describe('Calendar', () => {
       expect(firstDayTileTimeAbbr).toHaveAccessibleName(format(beginOfCurrentMonth));
     });
 
+    it.each`
+      limit        | yearOffset
+      ${'minDate'} | ${1}
+      ${'maxDate'} | ${-1}
+    `(
+      'displays the month containing $limit when today is outside the allowed dates and no value is given',
+      async ({ limit, yearOffset }) => {
+        const date = new Date(new Date().getFullYear() + yearOffset, 5, 15);
+        const props = { [limit]: date };
+
+        const { container } = await render(<Calendar {...props} showNeighboringMonth={false} />);
+
+        const firstDayTile = container.querySelector('.react-calendar__tile');
+        const firstDayTileTimeAbbr = firstDayTile?.querySelector('abbr');
+
+        expect(firstDayTileTimeAbbr).toHaveAccessibleName(format(getMonthStart(date)));
+      },
+    );
+
     it('displays days on the correct weekdays when given a defaultActiveStartDate', async () => {
       const defaultActiveStartDate = new Date(2012, 5, 6);
 
