@@ -206,6 +206,34 @@ describe('Calendar', () => {
     expect(instance.current.activeStartDate).toEqual(newActiveStartDate);
   });
 
+  it('keeps the current month after completing a range when goToRangeStartOnSelect is false', async () => {
+    const { container } = await render(
+      <Calendar
+        defaultActiveStartDate={new Date(2022, 5, 1)}
+        goToRangeStartOnSelect={false}
+        locale="en-US"
+        selectRange
+      />,
+    );
+
+    const start = container.querySelector('abbr[aria-label="June 1, 2022"]');
+    const nextButton = container.querySelector('.react-calendar__navigation__next-button');
+    assert(start);
+    assert(nextButton);
+
+    await userEvent.click(start);
+    await userEvent.click(nextButton);
+
+    const end = container.querySelector('abbr[aria-label="July 15, 2022"]');
+    assert(end);
+
+    await userEvent.click(end);
+
+    const label = container.querySelector('.react-calendar__navigation__label');
+
+    expect(label).toHaveAccessibleName('July 2022');
+  });
+
   describe('renders views properly', () => {
     it('renders MonthView by default', async () => {
       const { container } = await render(<Calendar />);
