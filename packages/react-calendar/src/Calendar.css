@@ -11,14 +11,18 @@
   width: 700px;
 }
 
+.react-calendar--doubleView .react-calendar__navigation__label {
+  text-wrap: balance;
+}
+
 .react-calendar--doubleView .react-calendar__viewContainer {
   display: flex;
-  margin: -0.5em;
+  flex-wrap: wrap;
+  gap: 1em;
 }
 
 .react-calendar--doubleView .react-calendar__viewContainer > * {
-  width: 50%;
-  margin: 0.5em;
+  flex: 1 1 18em;
 }
 
 .react-calendar,
