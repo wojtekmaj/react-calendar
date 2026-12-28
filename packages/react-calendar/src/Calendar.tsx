@@ -935,7 +935,7 @@ const Calendar: React.ForwardRefExoticComponent<CalendarProps & React.RefAttribu
                 value: nextValue,
                 view,
               })
-            : null;
+            : activeStartDate;
 
         event.persist();
 
