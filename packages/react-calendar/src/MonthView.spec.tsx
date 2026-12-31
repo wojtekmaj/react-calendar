@@ -154,6 +154,22 @@ describe('MonthView', () => {
     expect(firstWeekday).toHaveTextContent('Sun');
   });
 
+  it('starts the week on Monday and marks Saturday and Sunday as weekend for ar-AE locale', async () => {
+    const { container } = await render(<MonthView {...defaultProps} locale="ar-AE" />);
+
+    const weekdays = Array.from(
+      container.querySelectorAll('.react-calendar__month-view__weekdays__weekday'),
+    );
+    const weekendIndexes = weekdays.flatMap((weekday, index) =>
+      weekday.classList.contains('react-calendar__month-view__weekdays__weekday--weekend')
+        ? [index]
+        : [],
+    );
+
+    expect(weekdays[0]?.querySelector('abbr')).toHaveAttribute('title', 'الاثنين');
+    expect(weekendIndexes).toEqual([5, 6]);
+  });
+
   it('passes formatShortWeekday to Weekdays component', async () => {
     const formatShortWeekday = () => 'Wkdy';
 

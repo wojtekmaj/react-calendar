@@ -31,9 +31,8 @@ export const CALENDAR_TYPE_LOCALES: Partial<Record<CalendarType, string[]>> = {
   ],
   hebrew: ['he', 'he-IL'],
   islamic: [
-    // ar-LB, ar-MA intentionally missing
+    // ar-AE, ar-LB, ar-MA intentionally missing
     'ar',
-    'ar-AE',
     'ar-BH',
     'ar-DZ',
     'ar-EG',
