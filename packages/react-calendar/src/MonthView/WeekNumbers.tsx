@@ -3,7 +3,7 @@ import { getDate, getDaysInMonth, getMonth, getYear } from '@wojtekmaj/date-util
 import Flex from '../Flex.js';
 import WeekNumber from './WeekNumber.js';
 
-import { getBeginOfWeek, getDayOfWeek, getWeekNumber } from '../shared/dates.js';
+import { getBeginOfWeek, getDateWithYear, getDayOfWeek, getWeekNumber } from '../shared/dates.js';
 
 import type { CalendarType, OnClickWeekNumberFunc } from '../shared/types.js';
 
@@ -59,7 +59,7 @@ export default function WeekNumbers(props: WeekNumbersProps): React.ReactElement
 
     const result = [];
     for (let index = 0; index < numberOfWeeks; index += 1) {
-      result.push(getBeginOfWeek(new Date(year, monthIndex, day + index * 7), calendarType));
+      result.push(getBeginOfWeek(getDateWithYear(year, monthIndex, day + index * 7), calendarType));
     }
     return result;
   })();

@@ -151,6 +151,10 @@ describe('getBeginOfWeek', () => {
 });
 
 describe('getWeekNumber', () => {
+  it('counts the last ISO week of year 99 across the year boundary', () => {
+    expect(getWeekNumber(new Date('0100-01-01T00:00:00'), 'iso8601')).toBe(53);
+  });
+
   it('returns proper week number for a sample week 1 (ISO 8601)', () => {
     const year = 2018;
     const month = 0;

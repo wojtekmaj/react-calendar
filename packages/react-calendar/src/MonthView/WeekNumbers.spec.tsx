@@ -9,6 +9,27 @@ describe('.react-calendar__month-view__weekNumbers', () => {
     activeStartDate: new Date(2017, 0, 1),
   } satisfies Partial<React.ComponentProps<typeof WeekNumbers>>;
 
+  it('keeps the displayed year when clicking a week number before year 100', async () => {
+    const onClickWeekNumber = vi.fn();
+    const { container } = await render(
+      <WeekNumbers
+        activeStartDate={new Date('0001-01-01T00:00:00')}
+        calendarType="iso8601"
+        onClickWeekNumber={onClickWeekNumber}
+      />,
+    );
+
+    const firstChild = container.querySelector('button.react-calendar__tile');
+    assert(firstChild);
+    await userEvent.click(firstChild);
+
+    expect(onClickWeekNumber).toHaveBeenCalledWith(
+      1,
+      new Date('0001-01-01T00:00:00'),
+      expect.any(Object),
+    );
+  });
+
   it('renders proper weekNumbers for a year that starts in week 1 (ISO 8601)', async () => {
     const { container } = await render(
       <WeekNumbers
