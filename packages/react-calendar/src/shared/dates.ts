@@ -39,6 +39,14 @@ const SUNDAY = WEEKDAYS[0];
 const FRIDAY = WEEKDAYS[5];
 const SATURDAY = WEEKDAYS[6];
 
+/** Creates a local date without remapping years 0–99 to 1900–1999. */
+export function getDateWithYear(year: number, monthIndex: number, day: number): Date {
+  const date = new Date(0);
+  date.setHours(0, 0, 0, 0);
+  date.setFullYear(year, monthIndex, day);
+  return date;
+}
+
 /* Simple getters - getting a property of a given point in time */
 
 /**
@@ -113,7 +121,7 @@ export function getBeginOfWeek(
   const year = getYear(date);
   const monthIndex = getMonthIndex(date);
   const day = date.getDate() - getDayOfWeek(date, calendarType);
-  return new Date(year, monthIndex, day);
+  return getDateWithYear(year, monthIndex, day);
 }
 
 /**
@@ -138,7 +146,11 @@ export function getWeekNumber(
 
   // Look for the first week one that does not come after a given date
   do {
-    dayInWeekOne = new Date(year, 0, calendarTypeForWeekNumber === CALENDAR_TYPES.ISO_8601 ? 4 : 1);
+    dayInWeekOne = getDateWithYear(
+      year,
+      0,
+      calendarTypeForWeekNumber === CALENDAR_TYPES.ISO_8601 ? 4 : 1,
+    );
     beginOfFirstWeek = getBeginOfWeek(dayInWeekOne, calendarType);
     year -= 1;
   } while (date < beginOfFirstWeek);
